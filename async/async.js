@@ -5,11 +5,8 @@ const getAllButton = document.getElementById("get-all");
 const savedUsers = localStorage.getItem("users");
 const parsedUsers = JSON.parse(savedUsers);
 console.log(parsedUsers);
-if (savedUsers !== null) {
-  console.log("Пользователи уже сохранены");
-  loading.style.display = "none";
-
-  parsedUsers.forEach((user) => {
+function renderUsers(users) {
+  users.forEach((user) => {
     const card = document.createElement("div");
     card.textContent =
       user.name +
@@ -35,58 +32,37 @@ if (savedUsers !== null) {
     card.append(deleteButton);
     usersContainer.append(card);
   });
+}
+if (savedUsers !== null) {
+  console.log("Пользователи уже сохранены");
+  loading.style.display = "none";
+  renderUsers(parsedUsers);
 } else {
   console.log("Нужно загрузить пользователей");
 
   console.log(savedUsers);
   console.log(loading);
-
-  fetch("./users.json")
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Ошибка при загрузке данных");
-      }
-      return response.json();
-    })
-    .then((data) => {
-      const users = data.users;
-      console.log(users);
-      localStorage.setItem("users", JSON.stringify(users));
-      setTimeout(() => {
+  setTimeout(() => {
+    fetch("./users.json")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Ошибка при загрузке данных");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        const users = data.users;
+        console.log(users);
+        localStorage.setItem("users", JSON.stringify(users));
         loading.style.display = "none";
-        users.forEach((user) => {
-          const card = document.createElement("div");
-          card.textContent =
-            user.name +
-            " " +
-            user.surname +
-            ", возраст: " +
-            user.age +
-            ", email: " +
-            user.email;
-          const deleteButton = document.createElement("button");
-          deleteButton.textContent = "Удалить";
-
-          deleteButton.addEventListener("click", () => {
-            const currentUsers = JSON.parse(localStorage.getItem("users"));
-            const updatedUsers = currentUsers.filter(
-              (item) => item.id !== user.id,
-            );
-
-            localStorage.setItem("users", JSON.stringify(updatedUsers));
-            card.remove();
-          });
-
-          card.append(deleteButton);
-          usersContainer.append(card);
-        });
-      }, 2000);
-    })
-    .catch((error) => {
-      console.log(error);
-      loading.textContent = "Ошибка при загрузке данных";
-      loading.style.display = "block";
-    });
+        renderUsers(users);
+      })
+      .catch((error) => {
+        console.log(error);
+        loading.textContent = "Ошибка при загрузке данных";
+        loading.style.display = "block";
+      });
+  }, 2000);
 }
 deleteAllButton.addEventListener("click", () => {
   usersContainer.innerHTML = "";
@@ -111,31 +87,7 @@ getAllButton.addEventListener("click", () => {
       }
       localStorage.setItem("users", JSON.stringify(data.users));
       usersContainer.innerHTML = "";
-
-      data.users.forEach((user) => {
-        const card = document.createElement("div");
-        card.textContent =
-          user.name +
-          " " +
-          user.surname +
-          ", возраст: " +
-          user.age +
-          ", email: " +
-          user.email;
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Удалить";
-        deleteButton.addEventListener("click", () => {
-          const currentUsers = JSON.parse(localStorage.getItem("users"));
-          const updatedUsers = currentUsers.filter(
-            (item) => item.id !== user.id,
-          );
-
-          localStorage.setItem("users", JSON.stringify(updatedUsers));
-          card.remove();
-        });
-        card.append(deleteButton);
-        usersContainer.append(card);
-      });
+      renderUsers(data.users);
     })
     .catch((error) => {
       console.log(error);
